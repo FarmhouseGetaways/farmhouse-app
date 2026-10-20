@@ -203,8 +203,8 @@ def page_today():
   <div class="status">
     <i></i>
     <div>
-      <b>Mini Barn Market is open</b>
-      <span>It always is &mdash; 24 hours, honor system, air conditioned</span>
+      <b>Mini Barn Market: Sunup to Sundown</b>
+      <span>Every day of the year &mdash; honor system, air conditioned</span>
     </div>
   </div>
 

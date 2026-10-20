@@ -44,11 +44,10 @@ const LIMIT = 12;
 const PINNED = [
   ["reel/DbJutd0BsoV", "Better than organic, non-toxic, small batch, handmade."],
   ["reel/DZG45lfvVFX", "Lime, but make it caviar. Australian finger limes, straight off the farm."],
-  ["reel/DZGzfBtP9ZN", "Your neighborhood farm stand is open. Always."],
   ["reel/DXSOjBqjnKv", "Sourdough, sweet treats, eggs, produce in season, and a good deal more."],
-  ["reel/DZhEprNpUPL", "A San Diego County farm stand that never closes."],
-  ["reel/Danv9abBoim", "Twenty-four hours, seven days, held up by the honor system."],
 ];
+/* Unpinned Oct 2026: DZGzfBtP9ZN, DZhEprNpUPL and Danv9abBoim sell the stand
+   as open 24/7. The county now holds it to sunup-to-sundown hours. */
 
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
