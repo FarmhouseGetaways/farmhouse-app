@@ -190,6 +190,19 @@ p.lede { font-size: 1.04rem; line-height: 1.6; color: #CFC7BA; }
 .status b { display: block; font-size: .96rem; }
 .status span { display: block; font-size: .8rem; color: var(--mute-2); }
 
+/* one seasonal link under the hours card — same quiet card, a little gold */
+.crawl {
+  display: flex; align-items: center; gap: .75rem;
+  background: var(--night-2);
+  border: 1px solid rgba(255,205,89,.38);
+  border-radius: var(--radius);
+  padding: .85rem 1rem; margin: 0 0 1rem;
+  font-size: .96rem; font-weight: 700;
+}
+.crawl svg { width: 18px; height: 18px; flex: none; color: var(--mbm); }
+.crawl svg * { fill: currentColor; stroke: none; }
+.crawl .go { margin-left: auto; color: var(--mute-2); font-weight: 400; font-size: 1.1rem; }
+
 /* ---------- buttons ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
