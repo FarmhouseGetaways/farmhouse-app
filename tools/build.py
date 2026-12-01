@@ -208,6 +208,12 @@ def page_today():
     </div>
   </div>
 
+  <a class="crawl" href="https://farmstand.tv/crawl2026" rel="noopener" target="_blank">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6 14.2 8.8 20.7 9.2 15.7 13.4 17.3 19.8 12 16.2 6.7 19.8 8.3 13.4 3.3 9.2 9.8 8.8z"/></svg>
+    <span>Christmas Crawl, Dec 19 &amp; 20</span>
+    <span class="go" aria-hidden="true">&rsaquo;</span>
+  </a>
+
   <div class="quick">
     <a href="/map"><span class="q-map">{icon('q-map')}</span>Farm stand map</a>
     <a href="/stay"><span class="q-stay">{icon('q-stay')}</span>Book a stay</a>
