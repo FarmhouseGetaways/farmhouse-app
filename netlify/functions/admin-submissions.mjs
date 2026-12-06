@@ -6,7 +6,7 @@
  * first, with the ones already dealt with marked. This is the screen that
  * replaces opening four dashboards.
  */
-import { allSubmissions, HANDLED, STANDS, secretOk, json, toStand } from "./_lib/admin.mjs";
+import { allSubmissions, HANDLED, STANDS, secretOk, json, toStand, decorateSubmission } from "./_lib/admin.mjs";
 
 /**
  * The approved owner's contact per stand, keyed by lowercase stand name, so
@@ -17,6 +17,7 @@ import { allSubmissions, HANDLED, STANDS, secretOk, json, toStand } from "./_lib
  */
 async function owners(subs, repaired) {
   const out = {};
+  const approved = {};
   // Each overlay record is saved under the id of the submission it was
   // approved from, so the original is always one lookup away.
   const byId = new Map(subs.map((s) => [String(s.id), s]));
@@ -27,6 +28,7 @@ async function owners(subs, repaired) {
     for (const b of blobs) {
       const s = await store.get(b.key, { type: "json" });
       if (!s || !s.name) continue;
+      approved[String(b.key)] = true;
 
       // Repair for stands approved before 7 Oct 2026: toStand dropped the
       // phone the form promised to list, and approvals did not keep the
@@ -54,7 +56,7 @@ async function owners(subs, repaired) {
       out[s.name.trim().toLowerCase()] = { ...s.owner, at: s.approvedAt || null };
     }
   } catch (err) { /* no overlay yet — nobody on file */ }
-  return out;
+  return { owners: out, approved };
 }
 
 export default async (req) => {
@@ -75,18 +77,17 @@ export default async (req) => {
   } catch (err) { /* no store yet — nothing has been handled */ }
 
   const repaired = [];
-  const onFile = await owners(subs, repaired);
+  const found = await owners(subs, repaired);
 
   return json({
     ok: true,
-    owners: onFile,
+    owners: found.owners,
     repaired,
-    submissions: subs.map((s) => ({
+    submissions: subs.map((s) => decorateSubmission({
       ...s,
-      handled: Boolean(handled[s.id]),
       // Pre-shaped so the screen can show what would actually go on the map,
       // without the owner's contact details.
       preview: s.form === "farmstand" ? toStand(s.data || {}) : null,
-    })),
+    }, handled, found.approved)),
   });
 };

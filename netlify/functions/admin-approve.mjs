@@ -1,16 +1,17 @@
 /**
  * POST /.netlify/functions/admin-approve
  * Header: x-admin-key
- * Body:   { id, action: "approve" | "dismiss", data?, lat?, lng?, tags?, replaces? }
+ * Body:   { id, action: "approve" | "dismiss" | "restore", data?, lat?, lng?, tags?, replaces? }
  *
  * Approve writes the stand into the overlay Blob and it is on the map on the
  * next load. Dismiss marks the submission dealt with and changes nothing else.
+ * Restore clears that mark so the card is waiting again.
  *
- * Note what this does NOT do: it never deletes the Netlify submission. The
- * original stays where it is, so a mis-tap costs nothing and there is always
- * something to go back to.
+ * Note what this does NOT do: it never deletes the Netlify submission, and
+ * restore never removes a stand from the map. The original stays where it is,
+ * so a mis-tap costs nothing and there is always something to go back to.
  */
-import { STANDS, HANDLED, secretOk, json, toStand, geocode } from "./_lib/admin.mjs";
+import { STANDS, HANDLED, secretOk, json, toStand, geocode, restoreDecision } from "./_lib/admin.mjs";
 
 export default async (req) => {
   if (req.method !== "POST") return json({ ok: false }, 405);
@@ -21,8 +22,19 @@ export default async (req) => {
   if (!body.id) return json({ ok: false, error: "no id" }, 400);
 
   if (body.action === "dismiss") {
+    // Soft dismiss: a flag in submissions-handled, not a deleted form.
     await HANDLED().set(String(body.id), new Date().toISOString());
     return json({ ok: true, action: "dismiss" });
+  }
+
+  if (body.action === "restore") {
+    let existing = null;
+    try { existing = await STANDS().get(String(body.id), { type: "json" }); }
+    catch { existing = null; }
+    const decision = restoreDecision(existing);
+    if (!decision.ok) return json({ ok: false, error: decision.error }, decision.status);
+    await HANDLED().delete(String(body.id));
+    return json({ ok: true, action: "restore" });
   }
 
   const stand = toStand(body.data || {}, { lat: body.lat, lng: body.lng, tags: body.tags });
