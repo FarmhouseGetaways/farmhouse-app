@@ -73,7 +73,6 @@ global.fetch = async (url, opts = {}) => {
 };
 
 const { restoreDecision, decorateSubmission } = await import("./admin.mjs");
-const { isLittleFarmPets, littleFarmPetsPlan, isRestoreTest } = await import("../inbox-restore-once.mjs");
 const { default: approve } = await import("../admin-approve.mjs");
 const { default: submissions } = await import("../admin-submissions.mjs");
 
@@ -115,25 +114,6 @@ test("decorateSubmission tells dismissed apart from approved", () => {
   const waiting = decorateSubmission({ id: "fresh" }, {}, {});
   assert.equal(waiting.handled, false);
   assert.equal(waiting.approved, false);
-});
-
-test("Little Farm Pets is recognized without treating a published stand as dismissed", () => {
-  const pets = { id: "pets", data: { email: "Chandra@LittleFarmPets.com", "stand-name": "Little Farm Pets" } };
-  const byPhone = { id: "phone", data: { "stand-name": "Little Farm Pets", phone: "(858) 952-4350" } };
-  const stranger = { id: "no", data: { "stand-name": "Little Farm Pets", phone: "7605550100", email: "other@example.com" } };
-  assert.equal(isLittleFarmPets(pets), true);
-  assert.equal(isLittleFarmPets(byPhone), true);
-  assert.equal(isLittleFarmPets(stranger), false);
-  assert.equal(isRestoreTest({ data: { email: "inbox-restore-test@example.com" } }), true);
-  const plan = littleFarmPetsPlan(
-    [pets, { id: "listed", data: { email: "chandra@littlefarmpets.com" } }, { id: "fresh", data: { email: "chandra@littlefarmpets.com" } }],
-    { pets: true },
-    { listed: true },
-  );
-  assert.deepEqual(plan.restore, ["pets"]);
-  assert.deepEqual(plan.published, ["listed"]);
-  assert.deepEqual(plan.pending, ["fresh"]);
-  assert.equal(littleFarmPetsPlan([], {}, {}).found, 0);
 });
 
 test("dismiss, restore, and a refused restore of a published stand", async () => {
