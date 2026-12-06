@@ -198,3 +198,33 @@ export async function geocode(address) {
     return null;
   }
 }
+
+/** A stand record already published from this submission id. */
+export function isPublishedStand(record) {
+  return Boolean(record && typeof record === "object" && String(record.name || "").trim());
+}
+
+/**
+ * Dismiss only sets a flag. Restore clears it. A published stand is left
+ * alone: restore does not unpublish, move, or rewrite the map record.
+ */
+export function restoreDecision(record) {
+  if (isPublishedStand(record)) {
+    return {
+      ok: false,
+      status: 409,
+      error: "This one is already on the map. Restore leaves it there.",
+    };
+  }
+  return { ok: true, status: 200, action: "restore" };
+}
+
+/** Inbox row: handled is the dismiss/approve flag; approved means it is on the map. */
+export function decorateSubmission(sub, handled, approved) {
+  const id = String(sub.id);
+  return {
+    ...sub,
+    handled: Boolean(handled && (handled[id] || handled[sub.id])),
+    approved: Boolean(approved && approved[id]),
+  };
+}
