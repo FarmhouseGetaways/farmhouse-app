@@ -69,10 +69,6 @@
   directory = "netlify/functions"
   node_bundler = "esbuild"
 
-# Temporary. Removed once the Little Farm Pets inbox restore has run.
-[functions."inbox-restore-once"]
-  timeout = 26
-
 # Watches @minibarnmarket for a new post every fifteen minutes and pushes it to
 # everyone who installed the app. Fifteen is a compromise: often enough that
 # "first to know" is true, rare enough that the Instagram API never notices.
