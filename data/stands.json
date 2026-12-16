@@ -15,6 +15,18 @@
       "ours": true
     },
     {
+      "name": "The Lodge",
+      "address": "17753 Dos Picos Park Rd, Ramona, CA 92065",
+      "lat": 32.999286,
+      "lng": -116.947258,
+      "phone": "760-232-6999",
+      "url": "https://thelodgefarmstand.com",
+      "tags": [
+        "produce"
+      ],
+      "ours": true
+    },
+    {
       "name": "Amor Mi Vida Farm",
       "address": "18585 Oak Ridge Ln Ramona, CA 92065",
       "lat": 33.0366981,

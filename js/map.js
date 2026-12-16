@@ -187,15 +187,28 @@ function directionsURL(s) {
     : "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(q);
 }
 
+/* Same order as netlify/functions/_lib/stand-order.mjs. The function, the
+   static file, and a published sheet all pass through here, so the list
+   cannot depend on arrival order. Mini Barn Market is #1, The Lodge is #2,
+   any other stand we run comes next, and everyone else is A–Z. */
+var PINNED_STANDS = ["mini barn market", "the lodge"];
+
+function standRank(s) {
+  var name = String(s && s.name || "").trim().toLowerCase();
+  var pin = PINNED_STANDS.indexOf(name);
+  if (pin !== -1) return pin;
+  if (s && s.ours) return PINNED_STANDS.length;
+  return PINNED_STANDS.length + 1;
+}
+
 /* ------------------------------------------------------------------- boot */
 
 function boot(stands) {
   stands = stands.map(sane);
-  // Ours goes first however the data arrived — the JSON is already sorted, a
-  // sheet will not be.
   stands.sort(function (a, b) {
-    if (!!a.ours !== !!b.ours) return a.ours ? -1 : 1;
-    return a.name.localeCompare(b.name);
+    var byRank = standRank(a) - standRank(b);
+    if (byRank) return byRank;
+    return String(a.name || "").toLowerCase().localeCompare(String(b.name || "").toLowerCase());
   });
   var showLabels = false;   // stand names: hover-only until the button says otherwise
 

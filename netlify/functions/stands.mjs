@@ -20,6 +20,7 @@
  */
 import standsData from "../../data/stands.json";
 import { STANDS, standLinks } from "./_lib/admin.mjs";
+import { compareStands } from "./_lib/stand-order.mjs";
 
 /**
  * The whitelist. Anything not named here never leaves the server.
@@ -122,8 +123,9 @@ export default async () => {
     note = String(err && err.message ? err.message : err);
   }
 
-  stands.sort((a, b) => (a.ours ? -1 : b.ours ? 1 : 0) ||
-                        String(a.name).toLowerCase().localeCompare(String(b.name).toLowerCase()));
+  // #1 Mini Barn Market, #2 The Lodge, then our other stands, then A–Z.
+  // See _lib/stand-order.mjs for why `a.ours ? -1` cannot do this.
+  stands.sort(compareStands);
 
   return Response.json(
     { stands, _approved: added, _overlayError: note },
